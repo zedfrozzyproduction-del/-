@@ -1,1 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title Яндекс Музыка</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: #000;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    .player {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 32px;
+    }
+    .track-card {
+      display: flex;
+      gap: 16px;
+      padding: 16px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      margin-bottom: 24px;
+      cursor: pointer;
+    }
+    .track-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .cover {
+      width: 56px;
+      height: 56px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .info {
+      flex: 1;
+    }
+    .track-title {
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+    .track-artist {
+      font-size: 14px;
+      color: #b3b3b3;
+    }
+    .playback {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 0;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .btn {
+      width: 32px;
+      height: 32px;
+      background: #fff;
+      border: none;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .progress-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 500px;
+    }
+    .progress-bar {
+      flex: 1;
+      height: 4px;
+      background: #333;
+      border-radius: 2px;
+      position: relative;
+      cursor: pointer;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ff1d52;
+      border-radius: 2px;
+    }
+    .time {
+      font-size: 12px;
+      color: #b3b3b3;
+      min-width: 40px;
+      text-align: center;
+    }
+    .lyrics-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 24px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .lyrics-box::-webkit-scrollbar {
+      width: 6px;
+    }
+    .lyrics-box::-webkit-scrollbar-thumb {
+      background: #555;
+      border-radius: 3px;
+    }
+    .lyric-line {
+      text-align: center;
+      padding: 6px 0;
+      color: #b3b3b3;
+      opacity: 0.8;
+    }
+    .lyric-line.active {
+      color: #fff;
+      opacity: 1;
+      font-weight: 600;
+      transform: scale(1.02);
+      transition: all 0.2s;
+    }
+    .section-label {
+      color: #ff1d52;
+      text-align: center;
+      margin: 12px 0;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
 
+  <div class="player">
+    <!-- Трек с аватаркой -->
+    <div class="track-card" id="trackCard">
+      <div class="cover">
+        <img src="https://i.ibb.co/mCqNffRg/IMG-1220.jpg" alt="Обложка трека">
+      </div>
+      <div class="info">
+        <div class="track-title">Униформа</div>
+        <div class="track-artist">ZEDFROZZY</div>
+      </div>
+    </div>
+
+    <!-- Панель воспроизведения -->
+    <div class="playback">
+      <div class="controls">
+        <button class="btn" id="playBtn">▶</button>
+        <button class="btn" id="pauseBtn">⏸</button>
+      </div>
+      <div class="progress-container">
+        <div class="time" id="currentTime">0:00</div>
+        <div class="progress-bar" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="time" id="duration">0:00</div>
+      </div>
+    </div>
+
+    <!-- Текст песни -->
+    <div class="lyrics-box" id="lyricsBox"></div>
+  </div>
+
+  <!-- Аудиофайл -->
+  <audio id="audio" src="uniforma.mp3"></audio>
+
+  <script>
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    const currentTimeEl = document.getElementById('currentTime');
+    const durationEl = document.getElementById('duration');
+    const lyricsBox = document.getElementById('lyricsBox');
+    const trackCard = document.getElementById('trackCard');
+
+    const lyrics = [
+      { type: 'label', text: 'Припев' },
+      { time: 0, text: 'Детка любит меня, но я люблю её place [да]' },
+      { time: 4, text: 'Дура, не FACK OFF, но она хочет на мой face' },
+      { time: 8, text: 'Вызываю такси — сука, прыгай на мой Грейс' },
+      { time: 12, text: 'Нет, я не шучу — я отдамся тебе весь' },
+
+      { type: 'label', text: 'Куплет 2' },
+      { time: 16, text: 'Хей-хей-хей!' },
+      { time: 20, text: 'Малышка, прыгай в мою Tonka' },
+      { time: 24, text: 'Oversize, ублюдки — буду в шоке, я как Fonka' },
+      { time: 28, text: 'Твоя тёлка любит моё музло — это норма' },
+      { time: 32, text: 'Мои бабки много весят — будто это торма' },
+      { time: 36, text: 'Все мои подруги без одежды — это униформа' },
+      { time: 40, text: 'Сделал капитал — а значит, сделал очень много' },
+      { time: 44, text: 'Говорю по факту — мои слова весят много' },
+      { time: 48, text: 'Хей-хей!' },
+
+      { type: 'label', text: 'Припев' },
+      { time: 52, text: 'Детка любит меня, но я люблю её place [да]' },
+      { time: 56, text: 'Дура, не FACK OFF, но она хочет на мой face' },
+      { time: 60, text: 'Вызываю такси — сука, прыгай на мой Грейс' },
+      { time: 64, text: 'Нет, я не шучу — я отдамся тебе весь' }
+    ];
+
+    lyrics.forEach(item => {
+      const el = document.createElement('div');
+      if (item.type === 'label') {
+        el.className = 'section-label';
+        el.textContent = item.text;
+      } else {
+        el.className = 'lyric-line';
+        el.dataset.time = item.time;
+        el.textContent = item.text;
+      }
+      lyricsBox.appendChild(el);
+    });
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        const progress = (audio.currentTime / audio.duration) * 100;
+        progressFill.style.width = `${progress}%`;
+        currentTimeEl.textContent = formatTime(audio.currentTime);
+
+        const currentSec = Math.floor(audio.currentTime);
+        document.querySelectorAll('.lyric-line').forEach(line => {
+          const time = parseInt(line.dataset.time);
+          if (time === currentSec) {
+            document.querySelectorAll('.lyric-line').forEach(l => l.classList.remove('active'));
+            line.classList.add('active');
+            line.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      }
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      durationEl.textContent = formatTime(audio.duration);
+    });
+
+    progressBar.addEventListener('click', (e) => {
+      const rect = progressBar.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const percent = clickX / rect.width;
+      audio.currentTime = percent * audio.duration;
+    });
+
+    playBtn.addEventListener('click', () => audio.play());
+    pauseBtn.addEventListener('click', () => audio.pause());
+    trackCard.addEventListener('click', () => audio.play());
+  </script>
+</body>
+</html>
